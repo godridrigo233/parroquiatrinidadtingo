@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { Session } from "@supabase/supabase-js";
+import { getSupabase } from "@/integrations/supabase/lazy";
 
 // Definimos la estructura de nuestro contexto
 type AuthContextType = {
@@ -16,20 +16,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // 1. Al cargar la app, buscamos la sesión actual en la memoria del navegador
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setIsLoading(false);
-    });
+    // Supabase se carga aparte (getSupabase) para no pesar en el JS de la portada
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
 
-    // 2. Nos suscribimos a cualquier cambio (login, logout, expiración)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, currentSession) => {
-      setSession(currentSession);
-      setIsLoading(false);
+    getSupabase().then((supabase) => {
+      if (cancelled) return;
+      // 1. Al cargar la app, buscamos la sesión actual en la memoria del navegador
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (cancelled) return;
+        setSession(session);
+        setIsLoading(false);
+      });
+
+      // 2. Nos suscribimos a cualquier cambio (login, logout, expiración)
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, currentSession) => {
+        setSession(currentSession);
+        setIsLoading(false);
+      });
+      unsubscribe = () => subscription.unsubscribe();
     });
 
     // Limpieza de seguridad
-    return () => subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, []);
 
   return (

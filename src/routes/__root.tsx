@@ -234,30 +234,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", sizes: "180x180", href: "/pwa-192x192.png" },
       { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
       // La imagen del hero se precarga solo en la portada (routes/index.tsx), con su versión para celular
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "preload",
-        as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap",
-        media: "print",
-        onLoad: (e: any) => { e.currentTarget.media = 'all'; },
-      } as any,
+      // Fuentes propias (ver styles.css): se precargan las del primer pantallazo
+      { rel: "preload", as: "font", type: "font/woff2", href: "/assets/fonts/cormorant-garamond-latin.woff2", crossOrigin: "anonymous" },
+      { rel: "preload", as: "font", type: "font/woff2", href: "/assets/fonts/cormorant-garamond-latin-italic.woff2", crossOrigin: "anonymous" },
+      { rel: "preload", as: "font", type: "font/woff2", href: "/assets/fonts/inter-latin.woff2", crossOrigin: "anonymous" },
     ],
 
     scripts: [
       {
         type: "application/ld+json",
         children: JSON.stringify(ORG_JSONLD),
-      },
-      {
-        // Swap non-blocking Google Fonts stylesheet from media=print to all
-        children:
-          "document.querySelectorAll('link[rel=stylesheet][media=print]').forEach(function(l){l.addEventListener('load',function(){l.media='all'});if(l.sheet)l.media='all';});",
       },
     ],
 

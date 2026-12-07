@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { BellRing, Check, RefreshCw, BellOff, Smartphone, Share, PlusSquare, X } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabase } from "@/integrations/supabase/lazy";
 
 const PUBLIC_VAPID_KEY = "BJLswLik8W3GnuH3ddJS-gtGv5FVRhwvpBY9XniCBtvQbXRtCgWpxB8mUScpvabh087Wb0BIVaF9RQfXiPMMilI";
 
@@ -91,7 +91,7 @@ export function PushNotificationToggle() {
         const subJson = sub.toJSON();
 
         // Asegurar que esté sincronizado con Supabase
-        await (supabase as any)
+        await ((await getSupabase()) as any)
           .from("push_subscriptions")
           .upsert({ endpoint: subJson.endpoint, keys: subJson.keys }, { onConflict: "endpoint" });
 
@@ -162,7 +162,7 @@ export function PushNotificationToggle() {
 
       // Guardar en Supabase
       const subJson = subscription.toJSON();
-      const { error: dbError } = await (supabase as any)
+      const { error: dbError } = await ((await getSupabase()) as any)
         .from("push_subscriptions")
         .upsert({ endpoint: subJson.endpoint, keys: subJson.keys }, { onConflict: "endpoint" });
 
@@ -213,7 +213,7 @@ export function PushNotificationToggle() {
         if (sub) {
           const subJson = sub.toJSON();
           await sub.unsubscribe();
-          await (supabase as any)
+          await ((await getSupabase()) as any)
             .from("push_subscriptions")
             .delete()
             .eq("endpoint", subJson.endpoint!);

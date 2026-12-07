@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Link, useNavigate, useMatches } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useMatches } from "@tanstack/react-router";
 import { Menu, X, BookOpen, MessageCircle, Home, Church, Users, Heart, Music, CalendarDays, Image, Droplets, Phone, Mail, MapPin } from "lucide-react";
 import { InstallPWA } from "@/components/site/InstallPWA";
 import { PushNotificationToggle } from "@/components/site/PushNotificationToggle"; // 👈 1. IMPORTACIÓN DEL COMPONENTE
@@ -101,7 +101,10 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
   const navigate = useNavigate();
   const matches = useMatches();
 
-  const isHome = window.location.pathname === "/" || matches.some((m) => m.pathname === "/");
+  // Ojo: nada de `window` durante el render. En el servidor no existe y rompía el SSR
+  // completo (la página llegaba vacía y el celular tenía que construir todo con JS).
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const isHome = pathname === "/";
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -209,7 +212,7 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
     <>
       <header
         className={`fixed top-0 inset-x-0 z-[100] transition-all duration-300 ${
-          bg ? "bg-background/95 backdrop-blur-md border-b border-border shadow-card" : "bg-transparent"
+          bg ? "bg-background/95 backdrop-blur-md border-b border-border shadow-card" : "bg-gradient-to-b from-[#0a0f24]/60 to-transparent"
         }`}
       >
         <div className="max-w-7xl mx-auto px-5 lg:px-8 h-16 flex items-center justify-between">
@@ -217,9 +220,9 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
             type="button"
             onClick={onLogoClick}
             className="flex items-center gap-3 select-none outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 bg-transparent border-0 p-0"
-            aria-label="Logo parroquia"
+            aria-label="Parroquia Santísima Trinidad Tingo - Arequipa"
           >
-            <img src="/assets/logo.webp" alt="" className="h-10 w-10 rounded-full overflow-hidden object-cover pointer-events-none" />
+            <img src="/assets/logo-96.webp" width={40} height={40} alt="" className="h-10 w-10 rounded-full overflow-hidden object-cover pointer-events-none" />
             <div className="hidden sm:block leading-tight text-left">
               <p className={`font-display text-base font-semibold transition-colors ${bg ? "text-foreground" : "text-white"}`}>
                 Parroquia Santísima Trinidad
@@ -310,7 +313,7 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
         {/* Encabezado del cajón con su propio botón de cerrar (X) */}
         <div className="px-5 pt-5 pb-4 border-b border-border/60 flex items-center justify-between">
           <div className="flex items-center gap-3 select-none">
-            <img src="/assets/logo.webp" alt="" className="h-9 w-9 rounded-full object-cover pointer-events-none" />
+            <img src="/assets/logo-96.webp" width={36} height={36} alt="" className="h-9 w-9 rounded-full object-cover pointer-events-none" />
             <div>
               <p className="font-display text-sm font-semibold text-foreground">Parroquia Santísima Trinidad</p>
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Tingo - Arequipa</p>

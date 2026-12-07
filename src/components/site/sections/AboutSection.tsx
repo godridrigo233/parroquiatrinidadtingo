@@ -139,7 +139,7 @@ export default function AboutSection({
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
           <Reveal>
             <div className="relative">
-              <OptimizedImage src="/assets/church-interior.webp" alt="Interior de la parroquia" className="rounded-2xl shadow-elegant w-full aspect-[4/5] object-cover" />
+              <OptimizedImage src="/assets/church-interior.webp" srcSet="/assets/church-interior-480.webp 480w, /assets/church-interior.webp 800w" sizes="(min-width: 1024px) 600px, 100vw" width={800} height={993} alt="Interior de la parroquia" className="rounded-2xl shadow-elegant w-full aspect-[4/5] object-cover" />
               <div className="absolute -bottom-8 -right-8 hidden md:block bg-card rounded-2xl shadow-card p-6 max-w-[220px] border border-border">
                 <p className="font-display text-3xl text-gold">+50</p>
                 <p className="text-sm text-muted-foreground mt-1">Años de permanencia en el Perú </p>
@@ -346,6 +346,8 @@ export default function AboutSection({
                                       <button
                                         key={idx}
                                         onClick={() => setSlideIndex(idx)}
+                                        aria-label={`Ver foto ${idx + 1} de ${activeLocation.photos.length}`}
+                                        aria-current={idx === slideIndex ? "true" : undefined}
                                         className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${idx === slideIndex ? "bg-white w-4" : "bg-white/50"}`}
                                       />
                                     ))}

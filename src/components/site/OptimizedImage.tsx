@@ -15,6 +15,9 @@ type Props = {
   fallbackSrc?: string | null;
   /** Se llama cuando ni `src` ni el respaldo cargan, para mostrar un placeholder */
   onFail?: () => void;
+  /** Versiones por tamaño (p. ej. una más chica para celular) */
+  srcSet?: string;
+  sizes?: string;
 };
 
 /**
@@ -34,6 +37,8 @@ export function OptimizedImage({
   noOptimize = false,
   fallbackSrc,
   onFail,
+  srcSet,
+  sizes,
 }: Props) {
   const ref = useRef<HTMLImageElement>(null);
 
@@ -87,6 +92,9 @@ export function OptimizedImage({
     <img
       ref={ref}
       src={current}
+      // El srcSet solo se usa en el primer intento; los respaldos van sin él
+      srcSet={attempt === 0 ? srcSet : undefined}
+      sizes={attempt === 0 ? sizes : undefined}
       alt={alt}
       width={width}
       height={height}
@@ -96,8 +104,9 @@ export function OptimizedImage({
       loading={priority || attempt > 0 ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       decoding="async"
-      className={`${className ?? ""} transition-[opacity,filter] duration-700 ease-out ${
-        loaded || failed ? "opacity-100 blur-0" : "opacity-0 blur-md"
+      // Solo opacidad: animar `filter: blur` no se compone en GPU y cuesta mucho en celulares
+      className={`${className ?? ""} transition-opacity duration-700 ease-out ${
+        loaded || failed ? "opacity-100" : "opacity-0"
       }`}
     />
   );

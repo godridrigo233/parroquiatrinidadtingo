@@ -1,33 +1,54 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, Clock, ArrowRight } from "lucide-react";
-import { ParishAIBotFab } from "@/components/site/ParishAIBotFab";
 import { supabase } from "@/integrations/supabase/client";
 import { Navbar } from "@/components/site/Navbar";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
 import { DonationRow } from "@/components/site/sections/DonacionesSection";
-import * as Sentry from "@sentry/react";
 // Carga modular diferida (Lazy-loading / Code-splitting) para optimizar el rendimiento y evitar bloqueos
-const AboutSection = lazy(() => import("@/components/site/sections/AboutSection"));
-const SacramentosSection = lazy(() => import("@/components/site/sections/SacramentosSection"));
-const HorariosSection = lazy(() => import("@/components/site/sections/HorariosSection"));
-const GaleriaSection = lazy(() => import("@/components/site/sections/GaleriaSection"));
-const VideoSemanalSection = lazy(() => import("@/components/site/sections/VideoSemanalSection"));
+// Cada sección va envuelta en memo(): cuando llega una consulta de Supabase solo se
+// vuelve a renderizar la sección que usa esos datos, no la página completa.
+const withMemo = <P extends object>(m: { default: React.ComponentType<P> }) => ({ default: memo(m.default) });
+const AboutSection = lazy(() => import("@/components/site/sections/AboutSection").then(withMemo));
+const SacramentosSection = lazy(() => import("@/components/site/sections/SacramentosSection").then(withMemo));
+const HorariosSection = lazy(() => import("@/components/site/sections/HorariosSection").then(withMemo));
+const GaleriaSection = lazy(() => import("@/components/site/sections/GaleriaSection").then(withMemo));
+const VideoSemanalSection = lazy(() => import("@/components/site/sections/VideoSemanalSection").then(withMemo));
 const DonacionesSection = lazy(() =>
-  import("@/components/site/sections/DonacionesSection").then((m) => ({ default: m.DonacionesSection })),
+  import("@/components/site/sections/DonacionesSection").then((m) => ({ default: memo(m.DonacionesSection) })),
 );
-const EventosSection = lazy(() => import("@/components/site/sections/EventosSection"));
-const ContactoSection = lazy(() => import("@/components/site/sections/ContactoSection"));
+// El chatbot (con framer-motion) se descarga recién cuando la persona interactúa
+const ParishAIBotFab = lazy(() =>
+  import("@/components/site/ParishAIBotFab").then((m) => ({ default: m.ParishAIBotFab })),
+);
+const EventosSection = lazy(() => import("@/components/site/sections/EventosSection").then(withMemo));
+const ContactoSection = lazy(() => import("@/components/site/sections/ContactoSection").then(withMemo));
 
 const SITE_URL = "https://www.psantisimatrinidadtingo.org.pe";
 // Imagen para la vista previa al compartir (WhatsApp/Facebook): JPG 1200×630 en el propio dominio
 const HOME_OG_IMAGE = SITE_URL + "/assets/og-home.jpg";
 
-Sentry.init({
-  dsn: "https://8d2244a4f316e9ba59a1de0835a10373@o4511615179096064.ingest.us.sentry.io/4511615199019008",
-  integrations: [],
-});
+// Sentry (~160 KB) se descarga SOLO si ocurre un error en la página.
+// Antes iba en el bundle principal y retrasaba la carga en celulares.
+if (typeof window !== "undefined") {
+  let sentry: Promise<typeof import("@sentry/react")> | null = null;
+  const getSentry = () =>
+    (sentry ??= import("@sentry/react").then((Sentry) => {
+      Sentry.init({
+        dsn: "https://8d2244a4f316e9ba59a1de0835a10373@o4511615179096064.ingest.us.sentry.io/4511615199019008",
+        integrations: [],
+      });
+      // Desde aquí Sentry captura los errores por su cuenta
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+      return Sentry;
+    }));
+  const onError = (e: ErrorEvent) => void getSentry().then((S) => S.captureException(e.error ?? e.message));
+  const onRejection = (e: PromiseRejectionEvent) => void getSentry().then((S) => S.captureException(e.reason));
+  window.addEventListener("error", onError);
+  window.addEventListener("unhandledrejection", onRejection);
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -50,7 +71,17 @@ export const Route = createFileRoute("/")({
     ],
     links: [
       { rel: "canonical", href: SITE_URL + "/" },
-      { rel: "icon", type: "image/webp", href: "/assets/logo.webp" },
+      { rel: "icon", type: "image/webp", href: "/assets/logo-96.webp" },
+      // Precarga de la foto del hero: el navegador elige el tamaño según la pantalla
+      {
+        rel: "preload",
+        as: "image",
+        href: "/assets/hero-church.webp",
+        imageSrcSet:
+          "/assets/hero-church-828.webp 828w, /assets/hero-church-1280.webp 1280w, /assets/hero-church.webp 1920w",
+        imageSizes: "100vw",
+        fetchPriority: "high",
+      } as any,
       { rel: "apple-touch-icon", href: "/assets/logo.webp" },
     ],
     scripts: [
@@ -122,47 +153,54 @@ function SectionSkeleton({ height = "h-[600px]" }: { height?: string }) {
   );
 }
 
+// Referencia estable mientras cargan los datos (un [] nuevo en cada render rompería el memo)
+const EMPTY: never[] = [];
+
 function Home() {
-  const [scrollY, setScrollY] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
-  const [greeting, setGreeting] = useState("Paz y Bien");
-  const [massNotice, setMassNotice] = useState("Comunidad Católica Viva");
+  const heroBgRef = useRef<HTMLDivElement>(null);
+  const heroContentRef = useRef<HTMLDivElement>(null);
+  const [showBot, setShowBot] = useState(false);
 
+  // Parallax del hero SIN estado de React: antes cada scroll hacía setState y se
+  // volvía a renderizar toda la página. Ahora se mueve por ref dentro de un rAF.
   useEffect(() => {
-    const now = new Date();
-    const hour = now.getHours();
-    const day = now.getDay();
-
-    if (hour >= 5 && hour < 12) {
-      setGreeting("Buenos días · Paz y Bien");
-    } else if (hour >= 12 && hour < 19) {
-      setGreeting("Buenas tardes · Bienvenidos");
-    } else {
-      setGreeting("Buenas noches · Dios te bendiga");
-    }
-
-    if (day === 0) {
-      setMassNotice("Hoy Domingo de Misa: 8:00 AM y 6:00 PM");
-    } else if (day === 6) {
-      setMassNotice("Hoy Misa de precepto: 6:00 PM");
-    } else {
-      setMassNotice("Hoy Santa Misa: 6:00 PM");
-    }
-  }, []);
-
-  useEffect(() => {
-    const checkMobile = () => window.matchMedia("(max-width: 768px)").matches;
-    setIsMobile(checkMobile());
-
-    const onScroll = () => {
-      if (!checkMobile()) {
-        setScrollY(window.scrollY);
+    const desktop = window.matchMedia("(min-width: 769px) and (prefers-reduced-motion: no-preference)");
+    let frame: number | null = null;
+    const apply = () => {
+      frame = null;
+      const y = window.scrollY;
+      if (y > window.innerHeight * 1.2) return; // el hero ya no se ve
+      if (desktop.matches && heroBgRef.current) {
+        heroBgRef.current.style.transform = `translate3d(0, ${y * 0.35}px, 0)`;
+      }
+      if (heroContentRef.current) {
+        heroContentRef.current.style.transform = desktop.matches ? `translate3d(0, ${y * -0.15}px, 0)` : "";
+        heroContentRef.current.style.opacity = desktop.matches ? String(Math.max(0, 1 - y / 600)) : "";
       }
     };
+    const onScroll = () => {
+      if (frame === null) frame = window.requestAnimationFrame(apply);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-
     return () => {
       window.removeEventListener("scroll", onScroll);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // Chatbot: se carga al primer scroll/toque o a los 6 s (no compite con la carga inicial)
+  useEffect(() => {
+    const events = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
+    const load = () => {
+      setShowBot(true);
+      events.forEach((e) => window.removeEventListener(e, load));
+      clearTimeout(t);
+    };
+    const t = setTimeout(load, 6000);
+    events.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
+    return () => {
+      clearTimeout(t);
+      events.forEach((e) => window.removeEventListener(e, load));
     };
   }, []);
 
@@ -180,7 +218,7 @@ function Home() {
 
   const staleConfig = { staleTime: 1000 * 60 * 15, gcTime: 1000 * 60 * 30 };
 
-  const { data: ministries = [], isLoading: loadingMinistries } = useQuery({
+  const { data: ministries = EMPTY as Ministry[], isLoading: loadingMinistries } = useQuery({
     queryKey: ["home_ministries"],
     queryFn: async () => {
       const { data } = await supabase.from("ministries").select("*").order("created_at");
@@ -189,7 +227,7 @@ function Home() {
     ...staleConfig,
   });
 
-  const { data: events = [], isLoading: loadingEvents } = useQuery({
+  const { data: events = EMPTY as Eventt[], isLoading: loadingEvents } = useQuery({
     queryKey: ["home_events"],
     queryFn: async () => {
       const { data } = await supabase
@@ -203,7 +241,7 @@ function Home() {
     ...staleConfig,
   });
 
-  const { data: gallery = [] } = useQuery({
+  const { data: gallery = EMPTY as GalleryImage[] } = useQuery({
     queryKey: ["home_gallery"],
     queryFn: async () => {
       const { data } = await supabase.from("gallery_images").select("*").order("sort_order");
@@ -212,7 +250,7 @@ function Home() {
     ...staleConfig,
   });
 
-  const { data: donations = [] } = useQuery({
+  const { data: donations = EMPTY as DonationRow[] } = useQuery({
     queryKey: ["home_donations"],
     queryFn: async () => {
       const { data } = await supabase.from("donations_info" as any).select("*").order("sort_order");
@@ -221,7 +259,7 @@ function Home() {
     ...staleConfig,
   });
 
-  const { data: rawSchedules = [], isLoading: loadingSchedules } = useQuery({
+  const { data: rawSchedules = EMPTY as Schedule[], isLoading: loadingSchedules } = useQuery({
     queryKey: ["home_schedules"],
     queryFn: async () => {
       const { data } = await supabase.from("schedules").select("*").order("sort_order");
@@ -230,29 +268,32 @@ function Home() {
     ...staleConfig,
   });
 
-  const groupedSchedules: Record<string, Schedule[]> = {};
-  rawSchedules.forEach((s) => {
-    if (!groupedSchedules[s.category]) groupedSchedules[s.category] = [];
-    groupedSchedules[s.category].push(s);
-  });
+  const groupedSchedules = useMemo(() => {
+    const grouped: Record<string, Schedule[]> = {};
+    rawSchedules.forEach((s) => {
+      if (!grouped[s.category]) grouped[s.category] = [];
+      grouped[s.category].push(s);
+    });
+    return grouped;
+  }, [rawSchedules]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
 
       {/* SECCIÓN HERO (Primer pantallazo — cargado de forma inmediata y prioritaria) */}
-      <section id="inicio" className="relative h-[100svh] min-h-[600px] w-full overflow-hidden flex items-center justify-center">
-        <div
-          className="absolute inset-0 will-change-transform"
-          style={{ transform: isMobile ? "none" : `translate3d(0, ${scrollY * 0.35}px, 0)` }}
-        >
+      <section id="inicio" className="relative h-[100svh] min-h-[600px] w-full overflow-hidden flex items-center justify-center bg-[#0a0f24]">
+        <div ref={heroBgRef} className="absolute inset-0 will-change-transform">
           <img
             src="/assets/hero-church.webp"
+            srcSet="/assets/hero-church-828.webp 828w, /assets/hero-church-1280.webp 1280w, /assets/hero-church.webp 1920w"
+            sizes="100vw"
+            width={1920}
+            height={1072}
             alt="Fachada de la Parroquia Santísima Trinidad de Tingo al atardecer"
             className="ken-burns absolute inset-0 h-[115%] w-full object-cover"
             fetchPriority="high"
             loading="eager"
-            decoding="async"
           />
         </div>
 
@@ -261,40 +302,41 @@ function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.18)_0%,rgba(10,15,36,0.6)_60%,rgba(7,10,24,0.95)_100%)]" />
 
         <div
+          ref={heroContentRef}
           className="relative z-10 w-full flex flex-col items-center justify-center text-center px-5 sm:px-6 max-w-5xl mx-auto pt-16 sm:pt-0"
-          style={{ transform: `translate3d(0, ${scrollY * -0.15}px, 0)`, opacity: Math.max(0, 1 - scrollY / 600) }}
         >
           <span className="fade-up gold-divider text-white/90">
-            <Sparkles size={14} className="text-gold" />
-            <span>Arequipa · Perú</span>
+          <Sparkles size={14} className="text-gold" />
+          <span>Arequipa · Perú</span>
           </span>
-          <h1 className="fade-up fade-up-delay-1 hero-title-glow mt-7 font-display text-5xl md:text-7xl lg:text-[5.5rem] font-medium text-white leading-[1.02] tracking-tight animate-[floatIn_0.9s_ease-out]">
+          {/* El título es el elemento LCP: se pinta visible desde el primer frame (solo se anima el movimiento, no la opacidad) */}
+          <h1 className="hero-rise hero-title-glow mt-7 font-display text-5xl md:text-7xl lg:text-[5.5rem] font-medium text-white leading-[1.02] tracking-tight">
             Parroquia<br />
-            <span className="text-gold-shimmer italic font-normal">Santísima Trinidad</span>
+          <span className="text-gold-shimmer italic font-normal">Santísima Trinidad</span>
           </h1>
-          <div className="fade-up fade-up-delay-2 mt-7 flex flex-col items-center justify-center gap-2 animate-[floatIn_1.1s_ease-out]">
-            <div className="flex items-center justify-center">
+          <div className="fade-up fade-up-delay-2 mt-7 flex flex-col items-center justify-center gap-2">
+          <div className="flex items-center justify-center">
               <span className="h-px w-12 bg-gold/70" />
               <p className="px-5 text-sm sm:text-base md:text-lg text-white/90 leading-relaxed italic font-display max-w-2xl">
                 «Donde dos o tres se reúnen en mi nombre, allí estoy yo en medio de ellos.»
               </p>
               <span className="h-px w-6 sm:w-12 bg-gold/50" />
-            </div>
-            <span className="text-[11px] tracking-[0.3em] uppercase text-gold/90">Mateo 18, 20</span>
+          </div>
+          <span className="text-[11px] tracking-[0.3em] uppercase text-gold/90">Mateo 18, 20</span>
           </div>
           <div className="fade-up fade-up-delay-3 mt-11 flex flex-wrap gap-3 justify-center">
-            <a
+          <a
               href="#horarios"
               className="px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-gold text-primary font-bold text-xs sm:text-sm shadow-elegant hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
             >
               <Clock size={16} /> Ver horarios de Misa
-            </a>
-            <a
+          </a>
+          <a
               href="#parroquia"
               className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md text-white font-medium text-xs sm:text-sm hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
             >
               Conocer la parroquia <ArrowRight size={15} />
-            </a>
+          </a>
           </div>
         </div>
 
@@ -311,30 +353,31 @@ function Home() {
       <Suspense fallback={<SectionSkeleton height="h-[700px]" />}>
         <HorariosSection groupedSchedules={groupedSchedules} loadingSchedules={loadingSchedules} />
       </Suspense>
-
       <Suspense fallback={<SectionSkeleton height="h-[700px]" />}>
         <GaleriaSection gallery={gallery} />
       </Suspense>
-
       <Suspense fallback={<SectionSkeleton height="h-[500px]" />}>
         <VideoSemanalSection />
       </Suspense>
       <Suspense fallback={<SectionSkeleton height="h-[700px]" />}>
         <SacramentosSection />
-        </Suspense>
+      </Suspense>
       <Suspense fallback={<SectionSkeleton height="h-[500px]" />}>
         <DonacionesSection items={donations} />
       </Suspense>
-
       <Suspense fallback={<SectionSkeleton height="h-[1400px]" />}>
         <EventosSection events={events} loadingEvents={loadingEvents} />
       </Suspense>
-
       <Suspense fallback={<SectionSkeleton height="h-[1200px]" />}>
         <ContactoSection />
       </Suspense>
+
       <WhatsAppFab />
-      <ParishAIBotFab />
+      {showBot && (
+        <Suspense fallback={null}>
+          <ParishAIBotFab />
+        </Suspense>
+      )}
     </div>
   );
 }

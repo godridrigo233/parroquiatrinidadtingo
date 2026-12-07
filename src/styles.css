@@ -202,7 +202,22 @@
     color: transparent;
     -webkit-background-clip: text;
     background-clip: text;
-    animation: goldShimmer 7s linear infinite;
+  }
+
+  /* El brillo animado repinta el texto en cada frame (animación no compuesta):
+     solo en pantallas grandes y si el usuario no pidió menos movimiento. */
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .text-gold-shimmer { animation: goldShimmer 7s linear infinite; }
+  }
+
+  /* Entrada del título del hero: solo movimiento (transform), nunca opacidad,
+     para que cuente como pintado desde el primer frame (mejor LCP). */
+  .hero-rise { animation: heroRise 0.9s ease-out both; }
+  @keyframes heroRise {
+    from { transform: translateY(14px); }
+    to { transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-rise, .ken-burns, .fade-up { animation: none; opacity: 1; transform: none; }
   }
 }
-

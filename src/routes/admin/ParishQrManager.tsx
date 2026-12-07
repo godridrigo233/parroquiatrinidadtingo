@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
 import { Download, Printer, QrCode, Globe, Clock, BookOpen, Calendar, Check, ExternalLink, Sparkles } from "lucide-react";
 
-const SITE_URL = "https://parroquiatrinidadtingo.vercel.app";
+const SITE_URL = "https://www.psantisimatrinidadtingo.org.pe";
 
 // Logo de alta resolución oficial de la parroquia (512x512)
 const PARISH_HD_LOGO = "/pwa-512x512.png";
@@ -562,7 +562,7 @@ export function ParishQrManager({ showToast }: { showToast?: (msg: string, type?
             {/* ENLACE ESCRITO Y PIE DE PÁGINA */}
             <div className="text-center space-y-0.5">
               <p className="footer-url text-xs font-mono font-bold text-slate-900 tracking-tight">
-                parroquiatrinidadtingo.vercel.app
+                www.psantisimatrinidadtingo.org.pe
               </p>
               <p className="footer-info text-[9.5px] text-slate-700 uppercase tracking-wider">
                 Calle Ferrocarril 200 · Tingo · Tel. 915 049 850

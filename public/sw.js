@@ -1,4 +1,4 @@
-const CACHE_NAME = 'parroquia-cache-v5'; // v5 — solo cachea mismo dominio, ignora APIs externas
+const CACHE_NAME = 'parroquia-cache-v6'; // v6 — páginas: red primero; imágenes/JS: caché + actualización
 
 // Rutas esenciales que siempre deben estar disponibles en el templo
 const OFFLINE_URLS = [
@@ -42,13 +42,37 @@ self.addEventListener('fetch', (event) => {
   if (!event.request.url.startsWith("http")) return;
   // No cachear APIs externas (Facebook, Supabase, etc.)
   if (!event.request.url.startsWith(self.location.origin)) return;
+  // No cachear endpoints propios (/api/...)
+  if (new URL(event.request.url).pathname.startsWith('/api/')) return;
+
+  // Páginas (HTML): RED PRIMERO. Así, tras cada despliegue se ve la versión nueva
+  // (con sus imágenes y scripts nuevos) y la caché solo se usa sin internet.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match('/'))
+        )
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       // 1. Si está en caché, lo devolvemos DE INMEDIATO (carga instantánea en la iglesia)
       const fetchPromise = fetch(event.request).then((networkResponse) => {
         // 2. Si hay internet, actualizamos la caché en segundo plano
-        if (networkResponse && networkResponse.status === 200) {
+        // Solo guardamos respuestas correctas y del tipo esperado (evita cachear un HTML de error como imagen)
+        const type = networkResponse && networkResponse.headers.get('content-type') || '';
+        const isImageRequest = event.request.destination === 'image';
+        if (networkResponse && networkResponse.status === 200 && (!isImageRequest || type.startsWith('image/'))) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache);

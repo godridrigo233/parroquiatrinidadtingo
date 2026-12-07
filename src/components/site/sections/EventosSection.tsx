@@ -71,13 +71,13 @@ const DEFAULT_FALLBACK_POSTS: FacebookPost[] = [
     id: "fb-2",
     post_url: "https://www.facebook.com/parroquiasantisimatrinidadtingo/",
     description: "✝️ Acompañanos en nuestros horarios semanales de Misa y oración comunitaria en el templo de Tingo.",
-    image_url: "/assets/gallery-comunidad-oracion.jpg"
+    image_url: "/assets/gallery-comunidad-oracion.webp"
   },
   {
     id: "fb-3",
     post_url: "https://www.facebook.com/parroquiasantisimatrinidadtingo/",
     description: "🕊️ Infórmate sobre las inscripciones para bautismos, catequesis y servicios sacramentales.",
-    image_url: "/assets/gallery-primera-comunion-misa.jpg"
+    image_url: "/assets/gallery-primera-comunion-misa.webp"
   }
 ];
 
@@ -272,7 +272,11 @@ export default function EventosSection({
                         {e.image_url && (
                           <div className="mb-3 aspect-video w-full overflow-hidden rounded-xl">
                             <img
-                              src={getSupabaseImageUrl(e.image_url, { width: 600 })}
+                              src={getSupabaseImageUrl(e.image_url, { width: 600 }) || "/assets/hero-church.webp"}
+                              onError={(ev) => {
+                                // Imagen del evento rota → foto del templo en lugar del ícono roto
+                                if (!ev.currentTarget.src.endsWith("/assets/hero-church.webp")) ev.currentTarget.src = "/assets/hero-church.webp";
+                              }}
                               alt={e.title}
                               loading="lazy"
                               decoding="async"

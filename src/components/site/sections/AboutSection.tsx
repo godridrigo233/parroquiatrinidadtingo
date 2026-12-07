@@ -1,33 +1,30 @@
 import { Church, Clock, BookOpen, Heart, Users, Music, Sparkles, GraduationCap, MapPin, User, Bus, Navigation } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { OptimizedImage } from "@/components/site/OptimizedImage";
+import { getOptimizedSrc, resolveImageUrl } from "@/lib/image-url";
 import { SkeletonCard } from "@/components/ui/SkeletonCard";
 import React, { useState, useEffect } from "react";
 type Ministry = { id: string; name: string; description: string | null; leader: string | null; schedule: string | null; image_url: string | null; location: string };
 
 const ministryIcons = [Music, BookOpen, Users, Sparkles, Heart, GraduationCap];
 
-const ministryPhotos = [
-  "/assets/ministries/alas-de-fe.png",
-  "/assets/ministries/siervos-de-luz.png",
-  "/assets/ministries/acolitos.png",
-  "/assets/ministries/senor-de-los-milagros.png",
-  "/assets/ministries/legion-de-maria.png",
-  null,
-];
-
-// Helper para asegurar que cada ministerio cargue su foto correspondiente
-function getMinistryPhoto(m: Ministry, index: number): string | null {
-  if (m.image_url) return m.image_url;
+// Foto local según el nombre del ministerio (respaldo si la de la BD no carga)
+function getLocalMinistryPhoto(m: Ministry): string | null {
   const n = (m.name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (n.includes("ala") || n.includes("fe")) return "/assets/ministries/alas-de-fe.png";
   if (n.includes("siervo") || n.includes("luz")) return "/assets/ministries/siervos-de-luz.png";
   if (n.includes("acolito") || n.includes("monaguillo")) return "/assets/ministries/acolitos.png";
   if (n.includes("milagro")) return "/assets/ministries/senor-de-los-milagros.png";
-  if (n.includes("legion") || n.includes("maria")) return "/assets/ministries/legion-de-maria.png";
+  if (n.includes("legion")) return "/assets/ministries/legion-de-maria.png";
   if (n.includes("catequi")) return "/assets/ministries/catequistas.png";
   if (n.includes("dolor")) return "/assets/ministries/virgen-de-los-dolores.png";
-  return ministryPhotos[index] ?? null;
+  if (n.includes("alas")) return "/assets/ministries/alas-de-fe.png";
+  // Sin coincidencia: mejor el ícono del ministerio que la foto de otro grupo
+  return null;
+}
+
+// Foto principal: la de la BD (corrigiendo URLs viejas de Lovable) o la local
+function getMinistryPhoto(m: Ministry): string | null {
+  return resolveImageUrl(m.image_url) ?? getLocalMinistryPhoto(m);
 }
 
 // Datos enriquecidos con Rutas SIT y Coordenadas GPS para cada capilla y la Sede Central
@@ -113,6 +110,8 @@ export default function AboutSection({
 }) {
   const [activeTab, setActiveTab] = useState<string>("Sede Central");
   const [slideIndex, setSlideIndex] = useState(0);
+  // Ministerios cuya foto no cargó (se muestra el placeholder con ícono)
+  const [brokenImages, setBrokenImages] = useState<Record<string, true>>({});
 
   const activeLocation = locationsData.find((c) => c.key === activeTab);
 
@@ -324,7 +323,11 @@ export default function AboutSection({
                                 {activeLocation.photos.map((src, idx) => (
                                   <img
                                     key={src}
-                                    src={src}
+                                    src={getOptimizedSrc(src)}
+                                    onError={(e) => {
+                                      // Si la versión webp no existe, usamos el original
+                                      if (e.currentTarget.src.endsWith(".webp") && !src.endsWith(".webp")) e.currentTarget.src = src;
+                                    }}
                                     alt={`${activeLocation.key} ${idx + 1}`}
                                     loading="lazy"
                                     decoding="async"
@@ -438,7 +441,8 @@ export default function AboutSection({
                         <div className={`grid gap-5 ${activeLocation ? "sm:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}>
                           {filtered.map((m, i) => {
                             const Icon = ministryIcons[i % ministryIcons.length];
-                            const ministryImage = getMinistryPhoto(m, i);
+                            const ministryImage = brokenImages[m.id] ? null : getMinistryPhoto(m);
+                            const localPhoto = getLocalMinistryPhoto(m);
                             return (
                               <Reveal key={m.id} delay={i * 80}>
                                 <article className="group h-full flex flex-col bg-card rounded-2xl border border-border shadow-card hover:shadow-elegant hover:-translate-y-1 transition-all overflow-hidden will-change-transform">
@@ -447,7 +451,9 @@ export default function AboutSection({
                                   <div className="relative aspect-[16/10] overflow-hidden">
                                     {ministryImage ? (
                                       <OptimizedImage
-                                        src={`${ministryImage}?v=1`}
+                                        src={ministryImage}
+                                        fallbackSrc={localPhoto !== ministryImage ? localPhoto : null}
+                                        onFail={() => setBrokenImages((prev) => ({ ...prev, [m.id]: true }))}
                                         alt={m.name}
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 will-change-transform"
                                       />

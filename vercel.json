@@ -8,7 +8,7 @@
           "value": "parroquiatrinidadtingo.vercel.app"
         }
       ],
-      "destination": "https://www.psantisimatrinidadtingo.org.pe/",
+      "destination": "https://www.psantisimatrinidadtingo.org.pe/:path*",
       "statusCode": 308
     }
   ],

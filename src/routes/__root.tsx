@@ -20,7 +20,7 @@ const ORG_JSONLD = {
   "@graph": [
     {
       "@type": ["CatholicChurch", "PlaceOfWorship", "LocalBusiness"],
-      "@id": "https://parroquiatrinidadtingo.vercel.app/#church",
+      "@id": "https://www.psantisimatrinidadtingo.org.pe/#church",
       "name": "Parroquia Santísima Trinidad de Tingo",
       "alternateName": [
         "Parroquia de Tingo",
@@ -28,11 +28,11 @@ const ORG_JSONLD = {
         "Iglesia Santísima Trinidad de Tingo",
         "Santuario Parroquial de Tingo"
       ],
-      "url": "https://parroquiatrinidadtingo.vercel.app",
-      "logo": "https://parroquiatrinidadtingo.vercel.app/assets/logo.webp",
+      "url": "https://www.psantisimatrinidadtingo.org.pe",
+      "logo": "https://www.psantisimatrinidadtingo.org.pe/assets/logo.webp",
       "image": [
-        "https://parroquiatrinidadtingo.vercel.app/assets/hero-church.webp",
-        "https://parroquiatrinidadtingo.vercel.app/assets/logo.webp"
+        "https://www.psantisimatrinidadtingo.org.pe/assets/hero-church.webp",
+        "https://www.psantisimatrinidadtingo.org.pe/assets/logo.webp"
       ],
       "description": "Parroquia católica Santísima Trinidad de Tingo en Arequipa, dirigida por la congregación de los Padres Carmelitas de María Inmaculada (CMI). Horarios de misa, confesiones, sacramentos, secretaría parroquial y vida pastoral comunitaria.",
       "telephone": "+51 915 049 850",
@@ -115,13 +115,13 @@ const ORG_JSONLD = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://parroquiatrinidadtingo.vercel.app/#website",
-      "url": "https://parroquiatrinidadtingo.vercel.app",
+      "@id": "https://www.psantisimatrinidadtingo.org.pe/#website",
+      "url": "https://www.psantisimatrinidadtingo.org.pe",
       "name": "Parroquia Santísima Trinidad de Tingo",
       "description": "Sitio web oficial de la Parroquia Santísima Trinidad de Tingo en Arequipa.",
       "inLanguage": "es-PE",
       "publisher": {
-        "@id": "https://parroquiatrinidadtingo.vercel.app/#church"
+        "@id": "https://www.psantisimatrinidadtingo.org.pe/#church"
       }
     }
   ]
@@ -206,14 +206,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Parroquia Santísima Trinidad de Tingo" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "es_PE" },
-      { property: "og:url", content: "https://parroquiatrinidadtingo.vercel.app/" },
+      { property: "og:url", content: "https://www.psantisimatrinidadtingo.org.pe/" },
       { property: "og:title", content: "Parroquia Santísima Trinidad de Tingo · Arequipa" },
       {
         property: "og:description",
         content:
           "Portal digital oficial de la Parroquia Santísima Trinidad de Tingo. Horarios de Misa, sacramentos, intenciones y comunidad parroquial.",
       },
-      { property: "og:image", content: "https://parroquiatrinidadtingo.vercel.app/assets/hero-church.webp" },
+      { property: "og:image", content: "https://www.psantisimatrinidadtingo.org.pe/assets/og-home.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Templo Parroquia Santísima Trinidad de Tingo" },
@@ -226,7 +226,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Portal digital de la Parroquia Santísima Trinidad de Tingo en Arequipa. Horarios de Misa, sacramentos y comunidad.",
       },
-      { name: "twitter:image", content: "https://parroquiatrinidadtingo.vercel.app/assets/hero-church.webp" },
+      { name: "twitter:image", content: "https://www.psantisimatrinidadtingo.org.pe/assets/og-home.jpg" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

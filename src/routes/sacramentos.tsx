@@ -357,7 +357,8 @@ function SacramentosPage() {
         {/* Background: imagen de manos con cáliz — reemplazar src con tu imagen real */}
         <div className="relative h-[340px] md:h-[420px] w-full">
           <img
-            src="/assets/hero-sacramentos.jpg"
+            src="/assets/hero-sacramentos.webp"
+            onError={(e) => { if (!e.currentTarget.src.endsWith(".jpg")) e.currentTarget.src = "/assets/hero-sacramentos.jpg"; }}
             fetchPriority="high"
             loading="eager"
             decoding="async"
@@ -445,7 +446,13 @@ function SacramentosPage() {
               <div className="relative rounded-2xl overflow-hidden aspect-[4/3] lg:aspect-[3/4] min-h-[220px] lg:min-h-[360px]">
                 {/* Reemplazar src con imagen real del sacramento */}
                 <img
-                  src={`/assets/sacramento-${selected.id}.${selected.id === 'confirmacion' ? 'png' : 'jpg'}`}
+                  key={selected.id}
+                  src={`/assets/sacramento-${selected.id}.webp`}
+                  onError={(e) => {
+                    // Respaldo al original si falta la versión webp
+                    const original = `/assets/sacramento-${selected.id}.${selected.id === 'confirmacion' ? 'png' : 'jpg'}`;
+                    if (!e.currentTarget.src.endsWith(original)) e.currentTarget.src = original;
+                  }}
                   alt={selected.title}
                   loading="lazy"
                   decoding="async"

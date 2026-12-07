@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Reveal } from "@/components/site/Reveal";
 import { OptimizedImage } from "@/components/site/OptimizedImage";
+import { getOptimizedSrc } from "@/lib/image-url";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ChevronLeft, ChevronRight, Share2, Download, X, Camera } from "lucide-react";
 
@@ -313,8 +314,8 @@ export default function GaleriaSection({ gallery }: { gallery?: GalleryImage[] }
         <DialogContent className="max-w-5xl p-0 bg-black/98 border-white/10 shadow-2xl backdrop-blur-xl overflow-hidden sm:rounded-3xl">
           <DialogTitle className="sr-only">Visor de fotografía parroquial</DialogTitle>
 
-          {preloadNext && <img src={preloadNext.src} alt="" aria-hidden="true" className="sr-only absolute pointer-events-none" />}
-          {preloadPrev && <img src={preloadPrev.src} alt="" aria-hidden="true" className="sr-only absolute pointer-events-none" />}
+          {preloadNext && <img src={getOptimizedSrc(preloadNext.src, { width: 800 })} alt="" aria-hidden="true" className="sr-only absolute pointer-events-none" />}
+          {preloadPrev && <img src={getOptimizedSrc(preloadPrev.src, { width: 800 })} alt="" aria-hidden="true" className="sr-only absolute pointer-events-none" />}
 
           {activeItem && (
             <div className="flex flex-col h-full">

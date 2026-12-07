@@ -19,7 +19,7 @@ export const PARISH_STATIC_DATA = `
 - Correo: pstrinidadtingo@gmail.com
 - Facebook: facebook.com/parroquiasantisimatrinidadtingo
 - Instagram: instagram.com/stma_trinidad_tingo
-- Web: https://parroquiatrinidadtingo.vercel.app
+- Web: https://www.psantisimatrinidadtingo.org.pe
 
 ## CÓMO LLEGAR
 - Bus Cuenca 10 (SIT) color granate, destino Jacobo Hunter / Balneario de Jesús.

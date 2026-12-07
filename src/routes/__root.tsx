@@ -232,9 +232,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/pwa-192x192.png" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/pwa-192x192.png" },
-      { rel: "preload", as: "image", href: "/assets/logo.webp", fetchPriority: "high" } as any,
-      { rel: "preload", as: "image", href: "/assets/hero-church.webp", fetchPriority: "high" } as any,
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
+      // La imagen del hero se precarga solo en la portada (routes/index.tsx), con su versión para celular
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

@@ -7,7 +7,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto grid md:grid-cols-3 gap-10">
         <div>
           <div className="flex items-center gap-3">
-            <img src="/assets/logo.webp" alt="" className="h-12 w-12 rounded-full overflow-hidden object-cover" loading="lazy" />
+            <img src="/assets/logo-96.webp" width={48} height={48} alt="" className="h-12 w-12 rounded-full overflow-hidden object-cover" loading="lazy" />
             <div>
               <p className="font-display text-lg text-white">Parroquia Santísima Trinidad</p>
               <p className="text-xs text-white/70 uppercase tracking-widest">Tingo · Arequipa</p>

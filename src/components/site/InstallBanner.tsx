@@ -104,7 +104,7 @@ export function InstallBanner() {
             {/* Ícono de la parroquia */}
             <div className="flex-shrink-0 h-11 w-11 rounded-xl bg-gradient-to-br from-[#c9a84c]/30 to-[#c9a84c]/10 border border-[#c9a84c]/30 flex items-center justify-center">
               <img
-                src="/assets/logo.webp"
+                src="/assets/logo-96.webp"
                 alt="Logo Parroquia"
                 className="h-8 w-8 rounded-lg object-cover"
               />

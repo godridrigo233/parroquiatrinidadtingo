@@ -434,14 +434,14 @@ function SchedulesManager({ showToast }: { showToast: (m: string, t?: "success" 
 }
 
 // MINISTERIOS//
-export type LocationType = 
+type LocationType = 
   | "TODOS" 
   | "Sede Central" 
   | "Capilla María de la Merced" 
   | "Capilla Virgen del Carmen" 
   | "Capilla Virgen de Fátima";
 
-export type MinistryRow = { 
+type MinistryRow = { 
   id: string; 
   name: string; 
   description: string | null; 
@@ -450,7 +450,7 @@ export type MinistryRow = {
   location: string; // Mantenemos string para compatibilidad directa con Supabase, pero lo controlamos en UI
 };
 
-export function MinistriesManager({ showToast }: { showToast: (m: string, t?: "success" | "error") => void }) {
+function MinistriesManager({ showToast }: { showToast: (m: string, t?: "success" | "error") => void }) {
   const confirm = useConfirm();
   const { items, load, remove } = useTable<MinistryRow>("ministries", "created_at", true);
   

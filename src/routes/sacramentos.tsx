@@ -352,6 +352,7 @@ function SacramentosPage() {
     <div className="min-h-screen bg-[#F0F4F8] text-[#0F1B2D]">
       <Navbar forceBackground />
 
+      <main>
       {/* ════════════════ HERO ════════════════ */}
       <section className="relative pt-24 overflow-hidden">
         {/* Background: imagen de manos con cáliz — reemplazar src con tu imagen real */}
@@ -392,7 +393,7 @@ function SacramentosPage() {
           <Reveal className="text-center mb-12">
             <div className="flex items-center justify-center gap-3 mb-3">
               <span className="block w-8 h-[2px] bg-[#C8A45C]" />
-              <span className="text-[#C8A45C] text-xs uppercase tracking-[0.3em] font-semibold">
+              <span className="text-[#8A6A2B] text-xs uppercase tracking-[0.3em] font-semibold">
                 Fe y gracia
               </span>
               <span className="block w-8 h-[2px] bg-[#C8A45C]" />
@@ -596,7 +597,7 @@ function SacramentosPage() {
           <Reveal className="text-center mb-10">
             <div className="flex items-center justify-center gap-3 mb-3">
               <span className="block w-8 h-[2px] bg-[#C8A45C]" />
-              <span className="text-[#C8A45C] text-xs uppercase tracking-[0.3em] font-semibold">
+              <span className="text-[#8A6A2B] text-xs uppercase tracking-[0.3em] font-semibold">
                 Dudas comunes
               </span>
               <span className="block w-8 h-[2px] bg-[#C8A45C]" />
@@ -620,9 +621,9 @@ function SacramentosPage() {
                     >
                       ?
                     </span>
-                    <h4 className="font-display text-sm font-semibold text-[#0F1B2D] leading-snug">
+                    <h3 className="font-display text-sm font-semibold text-[#0F1B2D] leading-snug">
                       {item.q}
-                    </h4>
+                    </h3>
                   </div>
                   <p className="text-sm text-[#5A6A7E] leading-relaxed pl-11 text-justify">
                     {item.a}
@@ -640,7 +641,7 @@ function SacramentosPage() {
           <Reveal className="text-center mb-10">
             <div className="flex items-center justify-center gap-3 mb-3">
               <span className="block w-8 h-[2px] bg-[#C8A45C]" />
-              <span className="text-[#C8A45C] text-xs uppercase tracking-[0.3em] font-semibold">
+              <span className="text-[#8A6A2B] text-xs uppercase tracking-[0.3em] font-semibold">
                 Planifica
               </span>
               <span className="block w-8 h-[2px] bg-[#C8A45C]" />
@@ -665,9 +666,9 @@ function SacramentosPage() {
                     >
                       <Icon size={20} style={{ color: s.color }} />
                     </span>
-                    <h4 className="font-display text-xs font-bold text-[#0F1B2D] mb-1">
+                    <h3 className="font-display text-xs font-bold text-[#0F1B2D] mb-1">
                       {s.title}
-                    </h4>
+                    </h3>
                     <p className="text-[10px] text-[#5A6A7E] leading-snug">
                       {s.tiempo}
                     </p>
@@ -706,6 +707,7 @@ function SacramentosPage() {
       </section>
 
       {/* ════════════════ FOOTER ════════════════ */}
+      </main>
       <Footer />
     </div>
   );

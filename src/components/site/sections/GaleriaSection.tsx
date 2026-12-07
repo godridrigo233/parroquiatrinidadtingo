@@ -153,14 +153,21 @@ export default function GaleriaSection({ gallery }: { gallery?: GalleryImage[] }
   useEffect(() => {
     const el = filterScrollRef.current;
     if (!el) return;
+    // Se mide dentro de requestAnimationFrame para no forzar un reflow durante la carga
+    let frame: number | null = null;
     const check = () => {
-      setFilterCanScrollLeft(el.scrollLeft > 8);
-      setFilterCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        setFilterCanScrollLeft(el.scrollLeft > 8);
+        setFilterCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+      });
     };
     check();
     el.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
     return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
       el.removeEventListener("scroll", check);
       window.removeEventListener("resize", check);
     };

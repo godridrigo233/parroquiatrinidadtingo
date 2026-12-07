@@ -32,7 +32,7 @@ type FacebookPost = {
 };
 
 
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabase } from "@/integrations/supabase/lazy";
 
 // 🛡️ SUBCOMPONENTE DE IMAGEN CON FALLBACK AUTOMÁTICO
 function FacebookImage({ src }: { src: string }) {
@@ -90,6 +90,7 @@ function FacebookPostsGrid() {
     const fetchFacebookFeed = async () => {
       try {
         // 1. Intentar consultar publicaciones guardadas en Supabase
+        const supabase = await getSupabase();
         const { data: dbPosts, error: dbError } = await supabase
           .from("facebook_posts")
           .select("*")

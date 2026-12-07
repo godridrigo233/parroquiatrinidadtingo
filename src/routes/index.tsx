@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, Clock, ArrowRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabase } from "@/integrations/supabase/lazy";
 import { Navbar } from "@/components/site/Navbar";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
 import { DonationRow } from "@/components/site/sections/DonacionesSection";
@@ -72,16 +72,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "canonical", href: SITE_URL + "/" },
       { rel: "icon", type: "image/webp", href: "/assets/logo-96.webp" },
-      // Precarga de la foto del hero: el navegador elige el tamaño según la pantalla
-      {
-        rel: "preload",
-        as: "image",
-        href: "/assets/hero-church.webp",
-        imageSrcSet:
-          "/assets/hero-church-828.webp 828w, /assets/hero-church-1280.webp 1280w, /assets/hero-church.webp 1920w",
-        imageSizes: "100vw",
-        fetchPriority: "high",
-      } as any,
+      // La foto del hero la precarga React automáticamente a partir del <img> (con srcset y fetchPriority)
       { rel: "apple-touch-icon", href: "/assets/logo.webp" },
     ],
     scripts: [
@@ -221,6 +212,7 @@ function Home() {
   const { data: ministries = EMPTY as Ministry[], isLoading: loadingMinistries } = useQuery({
     queryKey: ["home_ministries"],
     queryFn: async () => {
+      const supabase = await getSupabase();
       const { data } = await supabase.from("ministries").select("*").order("created_at");
       return (data as Ministry[]) || [];
     },
@@ -230,6 +222,7 @@ function Home() {
   const { data: events = EMPTY as Eventt[], isLoading: loadingEvents } = useQuery({
     queryKey: ["home_events"],
     queryFn: async () => {
+      const supabase = await getSupabase();
       const { data } = await supabase
         .from("events")
         .select("*")
@@ -244,6 +237,7 @@ function Home() {
   const { data: gallery = EMPTY as GalleryImage[] } = useQuery({
     queryKey: ["home_gallery"],
     queryFn: async () => {
+      const supabase = await getSupabase();
       const { data } = await supabase.from("gallery_images").select("*").order("sort_order");
       return (data as GalleryImage[]) || [];
     },
@@ -253,6 +247,7 @@ function Home() {
   const { data: donations = EMPTY as DonationRow[] } = useQuery({
     queryKey: ["home_donations"],
     queryFn: async () => {
+      const supabase = await getSupabase();
       const { data } = await supabase.from("donations_info" as any).select("*").order("sort_order");
       return ((data as unknown) as DonationRow[]) || [];
     },
@@ -262,6 +257,7 @@ function Home() {
   const { data: rawSchedules = EMPTY as Schedule[], isLoading: loadingSchedules } = useQuery({
     queryKey: ["home_schedules"],
     queryFn: async () => {
+      const supabase = await getSupabase();
       const { data } = await supabase.from("schedules").select("*").order("sort_order");
       return (data as Schedule[]) || [];
     },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Link, useLocation, useNavigate, useMatches } from "@tanstack/react-router";
-import { Menu, X, BookOpen, MessageCircle, Home, Church, Users, Heart, Music, CalendarDays, Image, Droplets, Phone, Mail, MapPin } from "lucide-react";
+import { Menu, X, Flower2, BookOpen, MessageCircle, Home, Church, Users, Heart, Music, CalendarDays, Image, Droplets, Phone, Mail, MapPin } from "lucide-react";
 import { InstallPWA } from "@/components/site/InstallPWA";
 import { PushNotificationToggle } from "@/components/site/PushNotificationToggle"; // 👈 1. IMPORTACIÓN DEL COMPONENTE
 
@@ -13,6 +13,7 @@ const links = [
   { href: "horarios", label: "Horarios", icon: CalendarDays },
   { href: "galeria", label: "Galería", icon: Image },
   { href: "sacramentos", label: "Sacramentos", icon: Droplets, route: true },
+  { href: "rosario", label: "Rosario", icon: Flower2, route: true },
 ];
 
 const EVANGELIO_URL = "https://www.vaticannews.va/es/evangelio-de-hoy.html";
@@ -223,7 +224,7 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
             aria-label="Parroquia Santísima Trinidad Tingo - Arequipa"
           >
             <img src="/assets/logo-96.webp" width={40} height={40} alt="" className="h-10 w-10 rounded-full overflow-hidden object-cover pointer-events-none" />
-            <div className="hidden sm:block leading-tight text-left">
+            <div className="hidden sm:block lg:hidden xl:block leading-tight text-left whitespace-nowrap">
               <p className={`font-display text-base font-semibold transition-colors ${bg ? "text-foreground" : "text-white"}`}>
                 Parroquia Santísima Trinidad
               </p>
@@ -234,13 +235,13 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
           </button>
 
           {/* NAVEGACIÓN DE ESCRITORIO */}
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-6">
             {links.map((l) =>
               l.route ? (
                 <Link
                   key={l.href}
-                  to={"/sacramentos" as any}
-                  className={`text-sm font-medium transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 hover:text-gold ${
+                  to={`/${l.href}` as any}
+                  className={`text-[13px] xl:text-sm whitespace-nowrap font-medium transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 hover:text-gold ${
                     bg ? "text-foreground/80" : "text-white/90"
                   }`}
                   activeProps={{ className: "text-gold" }}
@@ -252,7 +253,7 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
                   key={l.href}
                   type="button"
                   onClick={() => handleNavClick(l.href)}
-                  className={`text-sm font-medium transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 hover:text-gold cursor-pointer bg-transparent border-0 p-0 ${
+                  className={`text-[13px] xl:text-sm whitespace-nowrap font-medium transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 hover:text-gold cursor-pointer bg-transparent border-0 p-0 ${
                     bg ? "text-foreground/80" : "text-white/90"
                   }`}
                 >
@@ -337,7 +338,7 @@ export function Navbar({ forceBackground }: { forceBackground?: boolean } = {}) 
               return (
                 <Link
                   key={l.href}
-                  to={"/sacramentos" as any}
+                  to={`/${l.href}` as any}
                   onClick={() => setDrawerOpen(false)}
                   className="flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium text-foreground/85 hover:bg-secondary/60 transition-colors select-none outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
                 >

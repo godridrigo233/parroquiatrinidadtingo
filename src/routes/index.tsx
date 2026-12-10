@@ -3,6 +3,7 @@ import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from "reac
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles, Clock, ArrowRight } from "lucide-react";
 import { getSupabase } from "@/integrations/supabase/lazy";
+import { NextMassBadge } from "@/components/site/NextMassBadge";
 import { Navbar } from "@/components/site/Navbar";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
 import { DonationRow } from "@/components/site/sections/DonacionesSection";
@@ -14,6 +15,7 @@ const AboutSection = lazy(() => import("@/components/site/sections/AboutSection"
 const SacramentosSection = lazy(() => import("@/components/site/sections/SacramentosSection").then(withMemo));
 const HorariosSection = lazy(() => import("@/components/site/sections/HorariosSection").then(withMemo));
 const GaleriaSection = lazy(() => import("@/components/site/sections/GaleriaSection").then(withMemo));
+const RezaSection = lazy(() => import("@/components/site/sections/RezaSection").then(withMemo));
 const VideoSemanalSection = lazy(() => import("@/components/site/sections/VideoSemanalSection").then(withMemo));
 const DonacionesSection = lazy(() =>
   import("@/components/site/sections/DonacionesSection").then((m) => ({ default: memo(m.DonacionesSection) })),
@@ -320,7 +322,9 @@ function Home() {
           </div>
           <span className="text-[11px] tracking-[0.3em] uppercase text-gold/90">Mateo 18, 20</span>
           </div>
-          <div className="fade-up fade-up-delay-3 mt-11 flex flex-wrap gap-3 justify-center">
+          {/* Cuenta regresiva a la próxima misa (se arma sola con los horarios del admin) */}
+          <NextMassBadge schedules={rawSchedules} />
+          <div className="fade-up fade-up-delay-3 mt-5 flex flex-wrap gap-3 justify-center">
           <a
               href="#horarios"
               className="px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-gold text-primary font-bold text-xs sm:text-sm shadow-elegant hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
@@ -348,6 +352,9 @@ function Home() {
       </Suspense>
       <Suspense fallback={<SectionSkeleton height="h-[700px]" />}>
         <HorariosSection groupedSchedules={groupedSchedules} loadingSchedules={loadingSchedules} />
+      </Suspense>
+      <Suspense fallback={<SectionSkeleton height="h-[900px]" />}>
+        <RezaSection />
       </Suspense>
       <Suspense fallback={<SectionSkeleton height="h-[700px]" />}>
         <GaleriaSection gallery={gallery} />

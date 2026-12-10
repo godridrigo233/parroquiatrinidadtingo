@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CarnetRouteImport } from './routes/carnet'
+import { Route as RosarioRouteImport } from './routes/rosario'
 import { Route as SacramentosRouteImport } from './routes/sacramentos'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const CarnetRoute = CarnetRouteImport.update({
   id: '/carnet',
   path: '/carnet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RosarioRoute = RosarioRouteImport.update({
+  id: '/rosario',
+  path: '/rosario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SacramentosRoute = SacramentosRouteImport.update({
@@ -44,6 +50,7 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/carnet': typeof CarnetRoute
+  '/rosario': typeof RosarioRoute
   '/sacramentos': typeof SacramentosRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/carnet': typeof CarnetRoute
+  '/rosario': typeof RosarioRoute
   '/sacramentos': typeof SacramentosRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin': typeof AdminIndexRoute
@@ -59,21 +67,31 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/carnet': typeof CarnetRoute
+  '/rosario': typeof RosarioRoute
   '/sacramentos': typeof SacramentosRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/carnet' | '/sacramentos' | '/admin/login' | '/admin/'
+  fullPaths:
+    '/' | '/carnet' | '/rosario' | '/sacramentos' | '/admin/login' | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/carnet' | '/sacramentos' | '/admin/login' | '/admin'
-  id: '__root__' | '/' | '/carnet' | '/sacramentos' | '/admin/login' | '/admin/'
+  to: '/' | '/carnet' | '/rosario' | '/sacramentos' | '/admin/login' | '/admin'
+  id:
+    | '__root__'
+    | '/'
+    | '/carnet'
+    | '/rosario'
+    | '/sacramentos'
+    | '/admin/login'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CarnetRoute: typeof CarnetRoute
+  RosarioRoute: typeof RosarioRoute
   SacramentosRoute: typeof SacramentosRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -93,6 +111,13 @@ declare module '@tanstack/react-router' {
       path: '/carnet'
       fullPath: '/carnet'
       preLoaderRoute: typeof CarnetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rosario': {
+      id: '/rosario'
+      path: '/rosario'
+      fullPath: '/rosario'
+      preLoaderRoute: typeof RosarioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sacramentos': {
@@ -122,6 +147,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CarnetRoute: CarnetRoute,
+  RosarioRoute: RosarioRoute,
   SacramentosRoute: SacramentosRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminIndexRoute: AdminIndexRoute,
